@@ -71,6 +71,7 @@ install_prereqs() {
     command -v tar &>/dev/null || m+=("tar")
     command -v unzip &>/dev/null || m+=("unzip")
     command -v jq &>/dev/null || m+=("jq")
+    command -v python3 &>/dev/null || m+=("python3")
     [[ ${#m[@]} -eq 0 ]] && { info "All prerequisites OK."; return; }
     warn "Installing: ${m[*]}"
     if command -v apt-get &>/dev/null; then apt-get update -qq && apt-get install -y -qq "${m[@]}"
@@ -145,6 +146,11 @@ chmod +x "$BIN"
 cp "$BIN" "${INSTALL}/${CMD}"
 chmod 755 "${INSTALL}/${CMD}"
 
+step "Installing Premium Web UI Dashboard..."
+dl "https://raw.githubusercontent.com/houshangprobot/easysetup/main/webui.py" "${INSTALL}/dns-dashboard"
+chmod +x "${INSTALL}/dns-dashboard"
+info "Web UI installed as command: dns-dashboard"
+
 # PATH check
 if ! echo "$PATH" | tr ':' '\n' | grep -qx "$INSTALL"; then
     for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
@@ -157,9 +163,11 @@ if ! echo "$PATH" | tr ':' '\n' | grep -qx "$INSTALL"; then
 fi
 
 echo ""
-echo -e "${GREEN}${BOLD}  ✅ MasterDnsVPN installed successfully!${NC}"
+echo -e "${GREEN}${BOLD}  ✅ MasterDnsVPN & Web UI installed successfully!${NC}"
 echo -e "  Version: ${VER}"
 echo -e "  Command: ${CYAN}${BOLD}${CMD}${NC}"
 echo -e "  Path:    ${INSTALL}/${CMD}"
-echo -e "  Run '${CYAN}${BOLD}${CMD}${NC}' to start."
+echo -e "  Web UI:  Start with ${CYAN}${BOLD}dns-dashboard${NC} (runs on http://localhost:8585)"
+echo -e "  Run '${CYAN}${BOLD}${CMD}${NC}' to start directly."
 echo ""
+
